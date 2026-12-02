@@ -183,11 +183,11 @@ function bulletSpeed() { return Math.min(142 + st.stage * 15, 255); }
 
 /* ============ 적 ============ */
 const ET = {
-  grunt:  { r: 13, hp: 2,  spr: 'grunt',   score: 10, coin: 0.5 },
-  zig:    { r: 14, hp: 3,  spr: 'zig',     score: 15, coin: 0.6 },
-  shooter:{ r: 16, hp: 7,  spr: 'shooter', score: 30, coin: 1.2 },
-  dart:   { r: 12, hp: 2,  spr: 'dart',    score: 20, coin: 0.6 },
-  tank:   { r: 28, hp: 30, spr: 'tank',    score: 90, coin: 4 }
+  grunt:  { r: 13, hp: 2,  spr: 'grunt',   score: 10, coin: 0.35 },
+  zig:    { r: 14, hp: 3,  spr: 'zig',     score: 15, coin: 0.4 },
+  shooter:{ r: 16, hp: 7,  spr: 'shooter', score: 30, coin: 0.85 },
+  dart:   { r: 12, hp: 2,  spr: 'dart',    score: 20, coin: 0.4 },
+  tank:   { r: 28, hp: 30, spr: 'tank',    score: 90, coin: 2.8 }
 };
 function spawnEnemy(type, x, y, o) {
   const d = ET[type]; const hp = Math.max(1, Math.round(d.hp * hurtStageScale()));
@@ -262,7 +262,7 @@ function updateEnemy(e, dt) {
 }
 function dropPowerup(x, y, force) {
   const s = st; s.dropCnt++;
-  if (!force && Math.random() > 0.035 + s.dropCnt * 0.0105) return;
+  if (!force && Math.random() > 0.019 + s.dropCnt * 0.0058) return;
   s.dropCnt = 0;
   const p = s.player;
   const w = [['multi', p.lvl < 5 ? 38 : 10], ['magnet', 22], ['shield', p.shield ? 6 : 22], ['heart', p.hp < p.maxhp ? 26 : 4]];
@@ -281,7 +281,7 @@ function killEnemy(e) {
   if (e.type === 'tank') { s.shake = Math.max(s.shake, 6); sfx.big(); } else sfx.pop();
   let n = Math.floor(d.coin); if (Math.random() < d.coin - n) n++;
   dropCoins(e.x, e.y, n);
-  dropPowerup(e.x, e.y, e.type === 'tank' && Math.random() < 0.7);
+  dropPowerup(e.x, e.y, e.type === 'tank' && Math.random() < 0.4);
 }
 
 /* ============ 보스 ============ */
@@ -310,12 +310,12 @@ function killBoss() {
   const b = st.boss, s = st;
   s.score += 1000 * s.stage; s.shake = 14; s.flash = 0.35; sfx.big();
   for (let i = 0; i < 6; i++) burst(b.x + rnd(-40, 40), b.y + rnd(-30, 30), pick([BOSS_COL[b.ci], '#fff', '#ffd23f']), 24, 260, 1.4);
-  dropCoins(b.x, b.y, 28);
-  for (const q of s.eb) { s.co.push({ x: q.x, y: q.y, vx: 0, vy: 0, t: 0 }); }
+  dropCoins(b.x, b.y, 18);
+  for (const q of s.eb) { if (Math.random() < 0.5 && s.co.length < 160) s.co.push({ x: q.x, y: q.y, vx: 0, vy: 0, t: 0 }); }
   s.eb.length = 0;
-  s.pu.push({ type: s.player.lvl < 5 ? 'multi' : 'shield', x: clamp(b.x, 30, W - 30), y: b.y, t: 0 });
-  s.pu.push({ type: 'heart', x: clamp(b.x + 50, 30, W - 30), y: b.y, t: 0 });
-  s.player.hp = Math.min(s.player.maxhp, s.player.hp + 1);
+  if (Math.random() < 0.55) s.pu.push({ type: s.player.lvl < 5 ? 'multi' : 'shield', x: clamp(b.x, 30, W - 30), y: b.y, t: 0 });
+  if (Math.random() < 0.5) s.pu.push({ type: 'heart', x: clamp(b.x + 50, 30, W - 30), y: b.y, t: 0 });
+  if (Math.random() < 0.5) s.player.hp = Math.min(s.player.maxhp, s.player.hp + 1);
   s.boss = null; s.stage++; s.bossAt = s.dist + 900;
   addText(W / 2, H * 0.38, '보스 격파!', '#ffd23f', 2, 28);
   setTimeout(() => { if (st === s && mode === 'play') addText(W / 2, H * 0.38, 'STAGE ' + s.stage, STAGE_COL[(s.stage - 1) % 5], 1.8, 30); }, 1400);
